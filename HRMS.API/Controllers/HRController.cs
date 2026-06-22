@@ -9,7 +9,7 @@ namespace HRMS.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = AppConstants.Roles.Admin)]
+[Authorize]
 public class HRController : ControllerBase
 {
     private readonly IHRService _hrService;
