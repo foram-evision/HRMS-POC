@@ -9,11 +9,15 @@ public class UpdateEmployeeValidator : AbstractValidator<UpdateEmployeeDto>
     {
         RuleFor(x => x.FirstName)
             .NotEmpty().WithMessage("First name is required.")
-            .MaximumLength(100).WithMessage("First name cannot exceed 100 characters.");
+            .MaximumLength(100).WithMessage("First name cannot exceed 100 characters.")
+            .Matches(@"^[A-Za-z\s]+$")
+            .WithMessage("First name must contain only letters and spaces.");
 
         RuleFor(x => x.LastName)
             .NotEmpty().WithMessage("Last name is required.")
-            .MaximumLength(100).WithMessage("Last name cannot exceed 100 characters.");
+            .MaximumLength(100).WithMessage("Last name cannot exceed 100 characters.")
+            .Matches(@"^[A-Za-z\s]+$")
+            .WithMessage("Last name must contain only letters and spaces.");
 
         RuleFor(x => x.Email)
             .NotEmpty().WithMessage("Email is required.")
@@ -21,9 +25,14 @@ public class UpdateEmployeeValidator : AbstractValidator<UpdateEmployeeDto>
 
         RuleFor(x => x.PhoneNumber)
             .NotEmpty().WithMessage("Phone number is required.")
-            .MaximumLength(20).WithMessage("Phone number cannot exceed 20 characters.");
+            .Matches(@"^\d+$")
+            .WithMessage("Phone number must contain digits only.")
+            .MaximumLength(20)
+            .WithMessage("Phone number cannot exceed 20 digits.");
 
         RuleFor(x => x.Address)
-            .NotEmpty().WithMessage("Address is required.");
+            .NotEmpty().WithMessage("Address is required.")
+            .MaximumLength(500)
+            .WithMessage("Address cannot exceed 500 characters.");
     }
 }

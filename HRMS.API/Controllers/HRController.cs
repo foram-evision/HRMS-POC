@@ -19,45 +19,57 @@ public class HRController : ControllerBase
         _hrService = hrService;
     }
 
+    // Only Admin can create HR
     [HttpPost]
+    [Authorize(Roles = AppConstants.Roles.Admin)]
     public async Task<IActionResult> CreateHR([FromBody] CreateHRDto dto)
     {
-        var adminIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (!Guid.TryParse(adminIdClaim, out var adminUserId))
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!Guid.TryParse(userIdClaim, out var adminUserId))
         {
-            return Unauthorized(ApiResponse<HRResponseDto>.Failure("Admin user ID claim not found or invalid."));
+            return Unauthorized(ApiResponse<HRResponseDto>.Failure("User ID claim not found or invalid."));
         }
 
         var result = await _hrService.CreateHRAsync(dto, adminUserId);
+
         if (!result.Success)
             return BadRequest(result);
 
         return Ok(result);
     }
 
+    // Admin and HR can view all HRs
     [HttpGet]
+    [Authorize(Roles = $"{AppConstants.Roles.Admin},{AppConstants.Roles.HR}")]
     public async Task<IActionResult> GetAllHRs()
     {
-        var adminIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (!Guid.TryParse(adminIdClaim, out var adminUserId))
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!Guid.TryParse(userIdClaim, out var userId))
         {
-            return Unauthorized(ApiResponse<List<HRResponseDto>>.Failure("Admin user ID claim not found or invalid."));
+            return Unauthorized(ApiResponse<List<HRResponseDto>>.Failure("User ID claim not found or invalid."));
         }
 
-        var result = await _hrService.GetAllHRsAsync(adminUserId);
+        var result = await _hrService.GetAllHRsAsync(userId);
+
         return Ok(result);
     }
 
+    // Only Admin can delete HR
     [HttpDelete("{id:guid}")]
+    [Authorize(Roles = AppConstants.Roles.Admin)]
     public async Task<IActionResult> RemoveHR(Guid id)
     {
-        var adminIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (!Guid.TryParse(adminIdClaim, out var adminUserId))
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!Guid.TryParse(userIdClaim, out var adminUserId))
         {
-            return Unauthorized(ApiResponse<bool>.Failure("Admin user ID claim not found or invalid."));
+            return Unauthorized(ApiResponse<bool>.Failure("User ID claim not found or invalid."));
         }
 
         var result = await _hrService.RemoveHRAsync(id, adminUserId);
+
         if (!result.Success)
             return BadRequest(result);
 

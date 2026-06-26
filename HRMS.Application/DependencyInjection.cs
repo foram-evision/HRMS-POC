@@ -1,5 +1,6 @@
 using System.Reflection;
 using FluentValidation;
+// using FluentValidation.AspNetCore;
 using HRMS.Application.Interfaces;
 using HRMS.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,10 +11,13 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        // Register FluentValidation validators from executing assembly
+        // Register validators
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
-        // Register application services
+        // Enable automatic FluentValidation execution
+        //  services.AddFluentValidationAutoValidation();
+
+        // Services
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IHRService, HRService>();
